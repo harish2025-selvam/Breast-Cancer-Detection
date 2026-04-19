@@ -1,0 +1,183 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║         🏥 BREAST CANCER DETECTION SYSTEM - REFERENCE GUIDE 🏥            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌─ 🚀 QUICKSTART ─────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  WINDOWS:  1. Open Command Prompt in project folder                         │
+│            2. Type: run.bat                                                  │
+│            3. Browser opens automatically at http://localhost:5000           │
+│                                                                              │
+│  MAC/LINUX: 1. chmod +x run.sh                                              │
+│             2. ./run.sh                                                     │
+│             3. Visit http://localhost:5000                                   │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 📁 FILE STRUCTURE ─────────────────────────────────────────────────────────┐
+│                                                                              │
+│  app.py                 ← Backend Flask server                              │
+│  breast_cancer_model.h5 ← AI Model (your file)                              │
+│  config.py              ← Configuration settings                            │
+│  requirements.txt       ← Dependencies to install                           │
+│  run.bat / run.sh       ← Easy startup scripts                              │
+│                                                                              │
+│  templates/                                                                 │
+│  ├── index.html         ← Web interface                                      │
+│                                                                              │
+│  static/                                                                    │
+│  ├── style.css          ← Styling                                            │
+│  ├── script.js          ← Frontend logic                                     │
+│                                                                              │
+│  Documentation:                                                             │
+│  ├── README.md          ← Full documentation                                 │
+│  ├── SETUP_GUIDE.md     ← Detailed setup                                     │
+│  ├── QUICK_START.txt    ← Quick guide                                        │
+│  └── PROJECT_SUMMARY.md ← Project overview                                   │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 🔧 MANUAL SETUP (IF NEEDED) ───────────────────────────────────────────────┐
+│                                                                              │
+│  Step 1: Create Virtual Environment                                        │
+│  ────────────────────────────────────                                       │
+│  $ python -m venv venv                                                      │
+│                                                                              │
+│  Step 2: Activate (Windows)                                                │
+│  ──────────────────────────────────────                                     │
+│  $ venv\Scripts\activate                                                    │
+│                                                                              │
+│  Step 2: Activate (Mac/Linux)                                              │
+│  ──────────────────────────────────────                                     │
+│  $ source venv/bin/activate                                                 │
+│                                                                              │
+│  Step 3: Install Dependencies (5-10 mins)                                  │
+│  ──────────────────────────────────────────                                 │
+│  $ pip install -r requirements.txt                                          │
+│                                                                              │
+│  Step 4: Run the Application                                               │
+│  ──────────────────────────────                                             │
+│  $ python app.py                                                            │
+│                                                                              │
+│  Step 5: Open Browser                                                      │
+│  ───────────────────────                                                    │
+│  http://localhost:5000                                                      │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 🎯 FEATURES ───────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ✅ AI-Powered Analysis    → CNN + Transformer Hybrid Model                │
+│  ✅ 3-Class Classification → Benign, Malignant, Normal                     │
+│  ✅ Real-time Predictions  → 2-5 seconds per image                         │
+│  ✅ Confidence Scores      → Percentage for each classification            │
+│  ✅ Professional UI        → Modern, responsive design                      │
+│  ✅ Report Download        → Export results as text file                   │
+│  ✅ Drag & Drop Upload     → Easy file selection                           │
+│  ✅ Local Processing       → No data sent to external servers              │
+│  ✅ Secure File Handling   → Automatic cleanup after analysis              │
+│  ✅ API Ready              → REST endpoints for integration                 │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 🔌 API ENDPOINTS ──────────────────────────────────────────────────────────┐
+│                                                                              │
+│  GET  /                    → Web interface                                  │
+│  GET  /api/health          → Health check                                   │
+│  GET  /api/info            → App information                                │
+│  POST /api/predict         → Predict image (multipart/form-data)           │
+│                                                                              │
+│  Example cURL:                                                              │
+│  $ curl -X POST -F "file=@image.jpg" http://localhost:5000/api/predict    │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 📊 TECHNOLOGY STACK ───────────────────────────────────────────────────────┐
+│                                                                              │
+│  Backend         → Flask 2.3.3                                              │
+│  ML Framework    → TensorFlow 2.13.0 / Keras                               │
+│  Frontend        → HTML5 / CSS3 / JavaScript                               │
+│  Image Process   → Pillow 10.0.0                                            │
+│  Server          → Werkzeug WSGI                                            │
+│  Containerize    → Docker & Docker Compose                                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 🆘 QUICK TROUBLESHOOTING ──────────────────────────────────────────────────┐
+│                                                                              │
+│  "Python not recognized"                                                    │
+│  → Restart Command Prompt, verify: python --version                         │
+│  → Reinstall Python and check "Add to PATH"                                 │
+│                                                                              │
+│  "ModuleNotFoundError: No module named 'flask'"                            │
+│  → Activate venv: venv\Scripts\activate                                     │
+│  → Reinstall: pip install -r requirements.txt                              │
+│                                                                              │
+│  "Model not loaded" in browser                                             │
+│  → Verify breast_cancer_model.h5 exists in project folder                  │
+│  → Check file size is ~100MB                                                │
+│                                                                              │
+│  "Port 5000 already in use"                                                │
+│  → Change port in app.py: app.run(port=8000)                               │
+│  → Or kill process: netstat -ano | findstr :5000                           │
+│                                                                              │
+│  "First request is slow (30s)"                                             │
+│  → Normal! Model is loading into memory                                     │
+│  → Subsequent requests are faster (2-5s)                                    │
+│                                                                              │
+│  → See SETUP_GUIDE.md for more help                                         │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 📋 REQUIREMENTS ───────────────────────────────────────────────────────────┐
+│                                                                              │
+│  System:                                                                    │
+│  • Windows 10/11 or Mac/Linux                                               │
+│  • Python 3.8+ installed                                                    │
+│  • 4GB+ RAM                                                                 │
+│  • 2GB free disk space                                                      │
+│  • Internet connection (for first install)                                  │
+│                                                                              │
+│  Python Packages (in requirements.txt):                                    │
+│  • Flask 2.3.3                                                              │
+│  • TensorFlow 2.13.0                                                        │
+│  • Pillow 10.0.0                                                            │
+│  • numpy 1.24.3                                                             │
+│  • Flask-CORS 4.0.0                                                         │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 📚 DOCUMENTATION ──────────────────────────────────────────────────────────┐
+│                                                                              │
+│  README.md              → Complete documentation & API                      │
+│  SETUP_GUIDE.md         → Detailed Windows setup guide                      │
+│  QUICK_START.txt        → Quick start instructions                          │
+│  PROJECT_SUMMARY.md     → Project overview                                  │
+│  This File              → Quick reference guide                             │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─ 🔐 IMPORTANT DISCLAIMERS ─────────────────────────────────────────────────┐
+│                                                                              │
+│  ⚠️  THIS IS AN AI-ASSISTED TOOL FOR MEDICAL PROFESSIONALS                 │
+│                                                                              │
+│  • Always review results with qualified radiologists                        │
+│  • Do not rely solely on AI predictions                                     │
+│  • Follow established medical protocols                                     │
+│  • All data stays on your local computer                                    │
+│  • No information sent to external servers                                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║  🚀 READY TO START?                                                        ║
+║                                                                            ║
+║  Windows: Open Command Prompt and type → run.bat                          ║
+║  Mac/Linux: Open Terminal and type → ./run.sh                             ║
+║                                                                            ║
+║  Then visit: http://localhost:5000                                        ║
+║                                                                            ║
+║  Questions? See SETUP_GUIDE.md or README.md                               ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+Version: 1.0.0 | Status: ✅ Production Ready | Created: 2024

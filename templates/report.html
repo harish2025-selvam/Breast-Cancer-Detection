@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detailed Analysis Report</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .report-container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .report-header h1 {
+            margin: 0 0 10px 0;
+            color: var(--text-primary);
+        }
+
+        .report-timestamp {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+
+        .report-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--input-bg);
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .report-section h2 {
+            margin-top: 0;
+            color: var(--text-primary);
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .section-title-clinical {
+            border-left-color: #8b5cf6;
+        }
+
+        .section-title-patient {
+            border-left-color: #ec4899;
+        }
+
+        .section-title-results {
+            border-left-color: #ef4444;
+        }
+
+        .section-title-confidence {
+            border-left-color: #f59e0b;
+        }
+
+        .report-field {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .report-field:last-child {
+            border-bottom: none;
+        }
+
+        .report-field-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 150px;
+        }
+
+        .report-field-value {
+            color: var(--text-secondary);
+            text-align: right;
+            flex: 1;
+        }
+
+        .prediction-highlight {
+            font-size: 1.8em;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            color: white;
+        }
+
+        .prediction-benign {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .prediction-malignant {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .prediction-normal {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .confidence-bars {
+            margin: 20px 0;
+        }
+
+        .confidence-bar-item {
+            margin: 15px 0;
+        }
+
+        .confidence-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .confidence-bar {
+            height: 25px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .confidence-bar-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85em;
+            transition: width 0.3s ease;
+        }
+
+        .confidence-bar-fill-benign {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+
+        .confidence-bar-fill-malignant {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .confidence-bar-fill-normal {
+            background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .report-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-print {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #2563eb;
+        }
+
+        .btn-download {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #059669;
+        }
+
+        .btn-close {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-close:hover {
+            background: #d1d5db;
+        }
+
+        .dark-mode .btn-close {
+            background: #4b5563;
+        }
+
+        .dark-mode .btn-close:hover {
+            background: #5a6573;
+        }
+
+        .no-data {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .report-container {
+                box-shadow: none;
+            }
+
+            .report-actions {
+                display: none;
+            }
+        }
+
+        .disclaimer-note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            color: #92400e;
+            font-size: 0.95em;
+        }
+
+        .dark-mode .disclaimer-note {
+            background: #78350f;
+            color: #fcd34d;
+            border-left-color: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📋 Detailed Analysis Report</h1>
+                <p class="subtitle">Complete Medical Image Analysis Details</p>
+            </div>
+            <button id="darkModeToggle" class="dark-mode-btn" title="Toggle Dark Mode">🌙</button>
+        </header>
+
+        <div class="report-container">
+            <!-- Medical Disclaimer -->
+            <div class="disclaimer-note">
+                <strong>⚠️ IMPORTANT DISCLAIMER:</strong> This is an AI-assisted diagnostic tool. All findings must be reviewed and confirmed by qualified medical professionals before any clinical decision-making.
+            </div>
+
+            <!-- Report Header -->
+            <div class="report-header">
+                <h1 id="reportTitle">Analysis Report</h1>
+                <p class="report-timestamp">Generated: <span id="reportTimestamp"></span></p>
+            </div>
+
+            <!-- Patient Information Section -->
+            <div id="patientSection" class="report-section section-title-patient">
+                <h2>👤 Patient Information</h2>
+                <div class="report-field">
+                    <span class="report-field-label">Patient ID/MRN:</span>
+                    <span class="report-field-value" id="reportPatientID">-</span>
+                </div>
+                <div class="report-field">
+                    <span class="report-field-label">Age:</span>
+                    <span class="report-field-value" id="reportPatientAge">-</span>
+                </div>
+                <div class="report-field">
+                    <span class="report-field-label">Analysis Date:</span>
+                    <span class="report-field-value" id="reportAnalysisDate">-</span>
+                </div>
+                <div class="report-field">
+                    <span class="report-field-label">Clinician:</span>
+                    <span class="report-field-value" id="reportClinician">-</span>
+                </div>
+            </div>
+
+            <!-- Clinical Findings Section -->
+            <div class="report-section section-title-clinical">
+                <h2>🔬 Clinical Findings</h2>
+                <div class="report-field">
+                    <span class="report-field-label">Filename:</span>
+                    <span class="report-field-value" id="reportFilename">-</span>
+                </div>
+                <div class="report-field">
+                    <span class="report-field-label">Analysis Time:</span>
+                    <span class="report-field-value" id="reportAnalysisTime">-</span>
+                </div>
+                <div id="reportNotes" class="report-field" style="display: none;">
+                    <span class="report-field-label">Clinical Notes:</span>
+                    <span class="report-field-value" id="reportNotesValue">-</span>
+                </div>
+            </div>
+
+            <!-- Prediction Results Section -->
+            <div class="report-section section-title-results">
+                <h2>🎯 Diagnostic Result</h2>
+                <div class="prediction-highlight" id="predictionHighlight">
+                    LOADING...
+                </div>
+            </div>
+
+            <!-- Confidence Scores Section -->
+            <div class="report-section section-title-confidence">
+                <h2>📊 Confidence Analysis</h2>
+                <div class="report-field">
+                    <span class="report-field-label">Overall Confidence:</span>
+                    <span class="report-field-value" id="reportMainConfidence">-</span>
+                </div>
+                <div class="confidence-bars" id="confidenceBars"></div>
+            </div>
+
+            <!-- Recommendations Section -->
+            <div class="report-section" style="border-left-color: #10b981;">
+                <h2>💊 Clinical Recommendations</h2>
+                <div id="recommendations" style="line-height: 1.6;"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="report-actions">
+                <button class="report-btn btn-print" onclick="window.print()">
+                    🖨️ Print Report
+                </button>
+                <button class="report-btn btn-download" onclick="downloadReport()">
+                    ⬇️ Download PDF
+                </button>
+                <button class="report-btn btn-close" onclick="window.close()">
+                    ✕ Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode support
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const savedDarkMode = localStorage.getItem('darkMode');
+
+        if (savedDarkMode === 'enabled') {
+            document.documentElement.style.colorScheme = 'dark';
+            document.body.classList.add('dark-mode');
+        }
+
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+        });
+
+        // Load report data
+        function loadReportData() {
+            // Get report ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const reportId = urlParams.get('id');
+
+            if (!reportId) {
+                document.body.innerHTML = '<div style="text-align: center; padding: 50px; font-size: 1.2em;">Report ID not found. Please close this window and try again.</div>';
+                return;
+            }
+
+            // Load prediction history from localStorage
+            const historyData = localStorage.getItem('predictionHistory');
+            if (!historyData) {
+                document.body.innerHTML = '<div style="text-align: center; padding: 50px; font-size: 1.2em;">No report data found. Please close this window and try again.</div>';
+                return;
+            }
+
+            const predictionHistory = JSON.parse(historyData);
+            const report = predictionHistory.find(item => item.id == reportId);
+
+            if (!report) {
+                document.body.innerHTML = '<div style="text-align: center; padding: 50px; font-size: 1.2em;">Report not found. Please close this window and try again.</div>';
+                return;
+            }
+
+            populateReport(report);
+        }
+
+        function populateReport(data) {
+            // Header
+            document.getElementById('reportTitle').textContent = `${data.prediction.toUpperCase()} - Analysis Report`;
+            document.getElementById('reportTimestamp').textContent = data.timestamp;
+
+            // Patient Information
+            document.getElementById('reportPatientID').textContent = data.patientID === 'N/A' ? '-' : data.patientID;
+            document.getElementById('reportPatientAge').textContent = data.patientAge === 'N/A' ? '-' : data.patientAge;
+            document.getElementById('reportAnalysisDate').textContent = data.analysisDate === 'N/A' ? '-' : data.analysisDate;
+            document.getElementById('reportClinician').textContent = data.clinicianName === 'N/A' ? '-' : data.clinicianName;
+
+            // Clinical Findings
+            document.getElementById('reportFilename').textContent = data.filename;
+            document.getElementById('reportAnalysisTime').textContent = data.timestamp;
+
+            // Notes
+            if (data.notes && data.notes.trim()) {
+                document.getElementById('reportNotes').style.display = 'flex';
+                document.getElementById('reportNotesValue').textContent = data.notes;
+            }
+
+            // Prediction Highlight
+            const predictionHighlight = document.getElementById('predictionHighlight');
+            const predictionClass = `prediction-${data.prediction}`;
+            predictionHighlight.textContent = data.prediction.toUpperCase();
+            predictionHighlight.className = `prediction-highlight ${predictionClass}`;
+
+            // Main Confidence
+            document.getElementById('reportMainConfidence').textContent = data.confidence + '%';
+
+            // Confidence Bars
+            const confidenceBars = document.getElementById('confidenceBars');
+            confidenceBars.innerHTML = '';
+
+            if (data.allPredictions) {
+                const sortedPredictions = Object.entries(data.allPredictions)
+                    .sort((a, b) => b[1] - a[1]);
+
+                sortedPredictions.forEach(([className, percentage]) => {
+                    const item = document.createElement('div');
+                    item.className = 'confidence-bar-item';
+
+                    const label = document.createElement('div');
+                    label.className = 'confidence-bar-label';
+                    label.innerHTML = `
+                        <span>${className.charAt(0).toUpperCase() + className.slice(1)}</span>
+                        <span>${percentage.toFixed(2)}%</span>
+                    `;
+
+                    const barContainer = document.createElement('div');
+                    barContainer.className = 'confidence-bar';
+
+                    const barFill = document.createElement('div');
+                    barFill.className = `confidence-bar-fill confidence-bar-fill-${className}`;
+                    barFill.style.width = percentage + '%';
+                    barFill.textContent = percentage.toFixed(1) + '%';
+
+                    barContainer.appendChild(barFill);
+                    item.appendChild(label);
+                    item.appendChild(barContainer);
+                    confidenceBars.appendChild(item);
+                });
+            }
+
+            // Recommendations
+            const recommendationsDiv = document.getElementById('recommendations');
+            recommendationsDiv.innerHTML = getRecommendations(data.prediction);
+        }
+
+        function getRecommendations(prediction) {
+            const recommendations = {
+                malignant: `
+                    <p><strong>Classification: MALIGNANT (High Risk)</strong></p>
+                    <ul>
+                        <li>Immediate consultation with an oncologist is strongly recommended</li>
+                        <li>Further diagnostic testing (biopsy, additional imaging) should be considered</li>
+                        <li>This finding requires urgent medical attention</li>
+                        <li>Do not delay professional medical evaluation</li>
+                        <li>Multiple opinions from qualified specialists are advised</li>
+                    </ul>
+                `,
+                benign: `
+                    <p><strong>Classification: BENIGN (Low Risk)</strong></p>
+                    <ul>
+                        <li>No immediate intervention appears necessary</li>
+                        <li>Continue with regular screening as recommended by your physician</li>
+                        <li>Follow standard preventive care guidelines</li>
+                        <li>Consider periodic follow-up imaging as clinically appropriate</li>
+                        <li>Maintain regular communication with your healthcare provider</li>
+                    </ul>
+                `,
+                normal: `
+                    <p><strong>Classification: NORMAL (No Abnormalities)</strong></p>
+                    <ul>
+                        <li>No abnormalities detected in the analyzed image</li>
+                        <li>Continue with routine screening schedules</li>
+                        <li>Maintain regular breast health monitoring</li>
+                        <li>Follow standard preventive care guidelines</li>
+                        <li>Report any clinical symptoms to your healthcare provider promptly</li>
+                    </ul>
+                `
+            };
+
+            return recommendations[prediction] || recommendations.normal;
+        }
+
+        function downloadReport() {
+            alert('PDF download functionality will be available soon. Please use the Print function to save as PDF.');
+        }
+
+        // Load data when page loads
+        window.addEventListener('load', loadReportData);
+    </script>
+</body>
+</html>

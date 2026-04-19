@@ -1,0 +1,321 @@
+🏗️ PROJECT ARCHITECTURE DIAGRAM
+═══════════════════════════════════════════════════════════════════════════════
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│                            USER (Your Computer)                            │
+│                                                                            │
+│  ┌──────────────────────────────────────────────────────────────────┐    │
+│  │                     WEB BROWSER (Frontend)                        │    │
+│  │  http://localhost:5000                                            │    │
+│  │                                                                   │    │
+│  │  ┌────────────────────────────────────────────────────────────┐ │    │
+│  │  │ HTML/CSS/JavaScript Interface                             │ │    │
+│  │  │  • Image Upload (Drag & Drop)                            │ │    │
+│  │  │  • File Preview                                          │ │    │
+│  │  │  • Results Display                                       │ │    │
+│  │  │  • Confidence Charts                                     │ │    │
+│  │  │  • Report Download                                       │ │    │
+│  │  │                                                           │ │    │
+│  │  │  Files:                                                  │ │    │
+│  │  │  • index.html (structure)                               │ │    │
+│  │  │  • style.css (styling)                                  │ │    │
+│  │  │  • script.js (logic)                                    │ │    │
+│  │  └────────────────────────────────────────────────────────────┘ │    │
+│  │                          ↕ (HTTP)                               │    │
+│  └──────────────────────────────────────────────────────────────────┘    │
+│                                                                            │
+└───────────────────────────────────────────────────────────────────────────┘
+                                    ↕
+                             (API Requests)
+                                    ↕
+┌───────────────────────────────────────────────────────────────────────────┐
+│                        Flask Backend Server (Port 5000)                    │
+│                                                                            │
+│  ┌──────────────────────────────────────────────────────────────────┐    │
+│  │                    Flask Application (app.py)                    │    │
+│  │                                                                   │    │
+│  │  ┌──────────────────────────────────────────────────────────┐   │    │
+│  │  │ Route: GET /                                             │   │    │
+│  │  │ Returns: HTML web interface                             │   │    │
+│  │  └──────────────────────────────────────────────────────────┘   │    │
+│  │                                                                   │    │
+│  │  ┌──────────────────────────────────────────────────────────┐   │    │
+│  │  │ Route: POST /api/predict                                │   │    │
+│  │  │ ├─ Receives: Image file (multipart/form-data)          │   │    │
+│  │  │ ├─ Validates: File type & size                         │   │    │
+│  │  │ ├─ Processes: Image preprocessing                      │   │    │
+│  │  │ │   • Load image (PIL)                                │   │    │
+│  │  │ │   • Resize to 160×160                               │   │    │
+│  │  │ │   • Normalize pixel values (0-1)                    │   │    │
+│  │  │ │   • Add batch dimension                             │   │    │
+│  │  │ │                                                      │   │    │
+│  │  │ ├─ Inference: Model prediction                        │   │    │
+│  │  │ │   ↓                                                 │   │    │
+│  │  │ │   [TensorFlow Model Loading]                       │   │    │
+│  │  │ │   ↓                                                 │   │    │
+│  │  │ └─ Returns: JSON with predictions                    │   │    │
+│  │  │     {                                                 │   │    │
+│  │  │       "prediction": "benign/malignant/normal",       │   │    │
+│  │  │       "confidence": 92.45,                           │   │    │
+│  │  │       "all_predictions": { ... }                     │   │    │
+│  │  │     }                                                 │   │    │
+│  │  └──────────────────────────────────────────────────────────┘   │    │
+│  │                                                                   │    │
+│  │  ┌──────────────────────────────────────────────────────────┐   │    │
+│  │  │ Route: GET /api/health                                  │   │    │
+│  │  │ Returns: Model status & app health                     │   │    │
+│  │  └──────────────────────────────────────────────────────────┘   │    │
+│  │                                                                   │    │
+│  │  ┌──────────────────────────────────────────────────────────┐   │    │
+│  │  │ Route: GET /api/info                                    │   │    │
+│  │  │ Returns: Application information                       │   │    │
+│  │  └──────────────────────────────────────────────────────────┘   │    │
+│  │                                                                   │    │
+│  │  CORS Enabled: ✓ (Cross-origin requests allowed)               │    │
+│  │  Error Handling: ✓ (Comprehensive error messages)              │    │
+│  │  File Cleanup: ✓ (Automatic cleanup after processing)         │    │
+│  │                                                                   │    │
+│  └──────────────────────────────────────────────────────────────────┘    │
+│                                  ↓                                        │
+│  ┌──────────────────────────────────────────────────────────────────┐    │
+│  │              TensorFlow/Keras Model Inference                   │    │
+│  │                                                                   │    │
+│  │  breast_cancer_model.h5                                          │    │
+│  │  ├─ Architecture: CNN + Transformer Hybrid                      │    │
+│  │  ├─ Input: 160×160×3 (RGB images)                              │    │
+│  │  ├─ Layers: Multiple convolutional + transformer layers        │    │
+│  │  ├─ Processing:                                                │    │
+│  │  │  • Feature extraction (CNN)                                 │    │
+│  │  │  • Attention mechanism (Transformer)                        │    │
+│  │  │  • Classification (Output layer)                            │    │
+│  │  └─ Output: [benign_score, malignant_score, normal_score]    │    │
+│  │                                                                   │    │
+│  └──────────────────────────────────────────────────────────────────┘    │
+│                                                                            │
+└───────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 DATA FLOW DIAGRAM
+═══════════════════════════════════════════════════════════════════════════════
+
+User                Browser              Backend               Model
+│                     │                     │                   │
+├─ Selects Image ────→ Display Preview      │                   │
+│                     ├─ Show Upload Area   │                   │
+│                     │                     │                   │
+├─ Clicks Analyze ───→ Send POST Request ───→ Receive File      │
+│                     │                     ├─ Validate         │
+│                     │                     ├─ Preprocess       │
+│                     │                     │  • Resize         │
+│                     │                     │  • Normalize      │
+│                     │                     │                   │
+│                     │                     ├─ Load Model ─────→│
+│                     │                     │                   │
+│                     │                     ├─ Run Inference ──→ Process
+│                     │                     │                   │
+│                     │                     │←─ Return Scores ──┤
+│                     │                     │                   │
+│                     │←─ Return JSON ──────┤                   │
+│                     │                     ├─ Cleanup         │
+│                     ├─ Display Results    │                   │
+│                     ├─ Show Charts        │                   │
+│                     ├─ Show Confidence    │                   │
+│                     │                     │                   │
+├─ Views Results     │                     │                   │
+├─ Downloads Report  │                     │                   │
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🗂️ DIRECTORY STRUCTURE
+═══════════════════════════════════════════════════════════════════════════════
+
+d:\STUDYS\Dhanush/
+│
+├── 📄 app.py                        ← Main Flask application
+├── 📄 config.py                     ← Configuration settings
+├── 📄 requirements.txt               ← Python dependencies
+├── 🤖 breast_cancer_model.h5        ← AI Model (TensorFlow)
+├── 📓 detector.ipynb                ← Original training notebook
+│
+├── 📁 templates/
+│   └── 📄 index.html                ← Web interface HTML
+│
+├── 📁 static/
+│   ├── 📄 style.css                 ← CSS styling
+│   └── 📄 script.js                 ← JavaScript logic
+│
+├── 🐳 Dockerfile                    ← Docker configuration
+├── 📜 docker-compose.yml            ← Docker Compose setup
+│
+├── 🚀 run.bat                       ← Windows startup script
+├── 🚀 run.sh                        ← Mac/Linux startup script
+│
+├── 📖 README.md                     ← Full documentation
+├── 📖 SETUP_GUIDE.md               ← Setup instructions
+├── 📖 QUICK_START.txt              ← Quick start guide
+├── 📖 PROJECT_SUMMARY.md           ← Project overview
+├── 📖 REFERENCE.txt                ← Quick reference
+├── 📖 COMPLETION_CHECKLIST.txt     ← Feature checklist
+│
+├── .gitignore                       ← Git ignore rules
+│
+└── 📁 uploads/                      ← Temporary file storage
+    └── (images during processing)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔄 REQUEST/RESPONSE CYCLE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. USER UPLOADS IMAGE
+   └─ Browser captures file
+   └─ Validates locally (type, size)
+   └─ Shows preview
+   └─ User clicks "Analyze"
+
+2. FRONTEND SENDS REQUEST
+   └─ POST /api/predict
+   └─ Content-Type: multipart/form-data
+   └─ Body: Image file
+   └─ Headers: CORS enabled
+
+3. BACKEND RECEIVES REQUEST
+   └─ Flask route handler receives file
+   └─ Validates file type and size
+   └─ Saves temporarily to disk
+
+4. IMAGE PREPROCESSING
+   └─ Open with PIL
+   └─ Convert to RGB
+   └─ Resize to 160×160
+   └─ Convert to numpy array
+   └─ Normalize to [0, 1]
+   └─ Add batch dimension
+
+5. MODEL INFERENCE
+   └─ Load model (cached after first load)
+   └─ Run prediction
+   └─ Get output scores (3 classes)
+   └─ Calculate confidence
+
+6. PREPARE RESPONSE
+   └─ Get predicted class (argmax)
+   └─ Get confidence (max probability)
+   └─ Prepare all predictions breakdown
+   └─ Create JSON response
+
+7. CLEANUP & SEND
+   └─ Delete temporary file
+   └─ Send JSON response to frontend
+   └─ HTTP 200 OK
+
+8. FRONTEND DISPLAYS
+   └─ Parse JSON response
+   └─ Update prediction display
+   └─ Show confidence percentage
+   └─ Draw prediction bars
+   └─ Hide loading spinner
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔐 SECURITY MEASURES
+═══════════════════════════════════════════════════════════════════════════════
+
+File Upload:
+  ├─ Whitelist allowed extensions (.jpg, .png, .jpeg, .gif)
+  ├─ Validate MIME type
+  ├─ Enforce size limit (16MB)
+  └─ Use secure filename handling
+
+Processing:
+  ├─ Sanitize file paths
+  ├─ Validate image format before processing
+  ├─ Handle exceptions gracefully
+  └─ No code injection possible
+
+Cleanup:
+  ├─ Delete files after processing
+  ├─ No persistent storage of uploads
+  └─ No data transmitted to external servers
+
+API:
+  ├─ CORS configured
+  ├─ Error messages don't leak sensitive info
+  ├─ Input validation on all endpoints
+  └─ Rate limiting not implemented (can be added)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚙️ SYSTEM REQUIREMENTS
+═══════════════════════════════════════════════════════════════════════════════
+
+Hardware:
+  ├─ CPU: Dual-core or better
+  ├─ RAM: 4GB minimum, 8GB recommended
+  ├─ Storage: 2GB free (for dependencies + model)
+  └─ Network: Internet required for initial installation
+
+Software:
+  ├─ OS: Windows 10+, macOS, or Linux
+  ├─ Python: 3.8 or higher
+  ├─ Browser: Modern browser (Chrome, Firefox, Safari, Edge)
+  └─ pip: Python package manager
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 DEPLOYMENT OPTIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+Local Development:
+  └─ python app.py
+  └─ Access at http://localhost:5000
+
+Production (Gunicorn):
+  └─ gunicorn -w 4 -b 0.0.0.0:5000 app:app
+
+Docker:
+  └─ docker build -t cancer-detection .
+  └─ docker run -p 5000:5000 cancer-detection
+
+Docker Compose:
+  └─ docker-compose up --build
+
+Cloud Platforms:
+  ├─ AWS EC2, Heroku, Google Cloud Run
+  ├─ Azure App Service
+  ├─ DigitalOcean, Linode
+  └─ Any platform supporting Python + Docker
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✨ KEY TECHNOLOGIES
+═══════════════════════════════════════════════════════════════════════════════
+
+Frontend:
+  ├─ HTML5          (Structure & semantics)
+  ├─ CSS3           (Styling & animations)
+  ├─ JavaScript ES6 (Interactivity)
+  └─ Fetch API      (HTTP requests)
+
+Backend:
+  ├─ Flask          (Web framework)
+  ├─ Python 3.8+    (Runtime)
+  ├─ Werkzeug       (WSGI server)
+  └─ Flask-CORS     (Cross-origin support)
+
+Machine Learning:
+  ├─ TensorFlow 2.x (Deep learning framework)
+  ├─ Keras          (High-level API)
+  └─ NumPy          (Numerical computing)
+
+Image Processing:
+  ├─ Pillow/PIL     (Image loading & manipulation)
+  └─ NumPy          (Array operations)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+This architecture provides a complete, production-ready system for breast
+cancer detection with clear separation of concerns and security best practices.
+
+Version: 1.0.0 | Status: ✅ Complete | Created: 2024

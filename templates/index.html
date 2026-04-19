@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breast Cancer Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🏥 Breast Cancer Detection</h1>
+                <p class="subtitle">AI-Powered Medical Image Analysis</p>
+            </div>
+            <!-- Dark Mode Toggle -->
+            <button id="darkModeToggle" class="dark-mode-btn" title="Toggle Dark Mode">🌙</button>
+        </header>
+
+        <!-- Medical Disclaimer Alert -->
+        <div class="medical-disclaimer">
+            <div class="disclaimer-header">
+                <span class="warning-icon">⚠️</span>
+                <strong>IMPORTANT MEDICAL DISCLAIMER</strong>
+            </div>
+            <p><strong>This tool is an AI-assisted diagnostic aid only.</strong> Results must be reviewed and confirmed by qualified medical professionals before any clinical decision-making. Do not use as a substitute for professional medical evaluation.</p>
+            <button id="disclaimerAcceptBtn" class="disclaimer-accept-btn">I Understand & Accept</button>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-card">
+                    <h2>Upload Medical Image</h2>
+                    
+                    <!-- File Input -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📸</div>
+                        <p class="upload-text">Drag & drop your image here</p>
+                        <p class="upload-subtext">or click to browse</p>
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            class="file-input" 
+                            accept="image/*"
+                        >
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="fileInfo" class="file-info" style="display: none;">
+                        <div class="file-preview">
+                            <img id="preview" alt="Preview">
+                        </div>
+                        <div class="file-details">
+                            <p><strong>Filename:</strong> <span id="fileName"></span></p>
+                            <p><strong>Size:</strong> <span id="fileSize"></span></p>
+                        </div>
+                        <button id="clearBtn" class="btn-secondary">Clear Selection</button>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button id="submitBtn" class="btn-primary" disabled>
+                        Analyze Image
+                    </button>
+                </div>
+            </section>
+
+            <!-- Patient Information Section -->
+            <section class="patient-info-section" id="patientInfoSection">
+                <div class="patient-info-card">
+                    <h2>Patient Information (Optional)</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="patientID">Patient ID/MRN:</label>
+                            <input type="text" id="patientID" class="form-input" placeholder="e.g., MRN-123456">
+                        </div>
+                        <div class="form-group">
+                            <label for="patientAge">Age:</label>
+                            <input type="number" id="patientAge" class="form-input" placeholder="e.g., 45" min="0" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label for="clinicianName">Clinician Name:</label>
+                            <input type="text" id="clinicianName" class="form-input" placeholder="e.g., Dr. Smith">
+                        </div>
+                        <div class="form-group">
+                            <label for="analysisDate">Analysis Date:</label>
+                            <input type="date" id="analysisDate" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="notes">Clinical Notes:</label>
+                        <textarea id="notes" class="form-textarea" placeholder="Optional: Add any clinical notes or observations..." rows="3"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Box - Outside Results Section So It Shows Independently -->
+            <div id="errorBox" class="error-box" style="display: none;"></div>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-card">
+                    <h2>Analysis Results</h2>
+                    
+                    <!-- Confidence Alert -->
+                    <div id="confidenceAlert" class="confidence-alert" style="display: none;"></div>
+
+                    <!-- Risk Indicator -->
+                    <div id="riskIndicator" class="risk-indicator" style="display: none;"></div>
+                    
+                    <!-- Prediction Result -->
+                    <div class="prediction-box" id="predictionBox">
+                        <div class="prediction-label">Primary Prediction</div>
+                        <div class="prediction-result" id="predictionResult"></div>
+                        <div class="confidence-score" id="confidenceScore"></div>
+                    </div>
+
+                    <!-- All Predictions -->
+                    <div class="all-predictions">
+                        <h3>Classification Breakdown</h3>
+                        <div class="prediction-bars" id="predictionBars"></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button id="newAnalysisBtn" class="btn-primary">Analyze Another Image</button>
+                        <div class="download-dropdown">
+                            <button id="downloadToggle" class="btn-secondary">⬇️ Export Results</button>
+                            <div class="dropdown-menu" id="downloadMenu">
+                                <button id="downloadTxtBtn" class="download-option">📄 Download as TXT</button>
+                                <button id="downloadCsvBtn" class="download-option">📊 Download as CSV</button>
+                                <button id="copyResultsBtn" class="download-option">📋 Copy to Clipboard</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing image... This may take a few seconds</p>
+            </div>
+
+            <!-- Prediction History Section -->
+            <section class="history-section" id="historySection">
+                <div class="history-card">
+                    <div class="history-header">
+                        <h3>📋 Recent Analysis History</h3>
+                        <button id="clearHistoryBtn" class="clear-history-btn" title="Clear history">🗑️</button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <p class="empty-history">No analysis history yet</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Info Section -->
+            <section class="info-section">
+                <div class="info-card">
+                    <h3>ℹ️ How to Use</h3>
+                    <ul>
+                        <li>Upload a mammogram image (PNG, JPG, or JPEG)</li>
+                        <li>The AI model will classify it as <strong>Benign</strong>, <strong>Malignant</strong>, or <strong>Normal</strong></li>
+                        <li>View detailed confidence scores for each classification</li>
+                        <li>⚠️ This is an AI-assisted tool and should be reviewed by medical professionals</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>📊 Model Information & Performance</h3>
+                    <ul>
+                        <li><strong>Model Type:</strong> DenseNet121 Transfer Learning</li>
+                        <li><strong>Input Size:</strong> 160×160 pixels</li>
+                        <li><strong>Classes:</strong> 3 (Benign, Malignant, Normal)</li>
+                        <li><strong>Status:</strong> <span class="status-indicator" id="statusIndicator">Checking...</span></li>
+                        <li><strong>Overall Accuracy:</strong> 81.99% (Test Set)</li>
+                    </ul>
+                    <div class="model-metrics">
+                        <h4>Per-Class Performance:</h4>
+                        <div class="metric-item">
+                            <span class="metric-label">Benign Detection:</span>
+                            <div class="metric-bar benign-metric" style="width: 80.95%"></div>
+                            <span class="metric-value">80.95%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Malignant Detection:</span>
+                            <div class="metric-bar malignant-metric" style="width: 73.91%"></div>
+                            <span class="metric-value">73.91%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Normal Detection:</span>
+                            <div class="metric-bar normal-metric" style="width: 93.10%"></div>
+                            <span class="metric-value">93.10%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 Breast Cancer Detection System | AI-Powered Medical Imaging</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

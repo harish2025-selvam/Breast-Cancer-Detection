@@ -1,0 +1,96 @@
+# 🚀 QUICK START GUIDE
+
+## For Windows Users (Fastest Way)
+
+### 3 Simple Steps:
+
+1. **Open Command Prompt** in the project folder and type:
+   ```
+   run.bat
+   ```
+
+2. **Wait for the browser to open** (automatic)
+
+3. **Upload an image** and get predictions!
+
+---
+
+## If run.bat doesn't work:
+
+```cmd
+# Step 1: Create virtual environment
+python -m venv venv
+
+# Step 2: Activate it
+venv\Scripts\activate
+
+# Step 3: Install dependencies
+pip install -r requirements.txt
+
+# Step 4: Run the app
+python app.py
+```
+
+Then open: **http://localhost:5000**
+
+---
+
+## For Mac/Linux Users:
+
+```bash
+chmod +x run.sh
+./run.sh
+```
+
+---
+
+## 📋 What You Get:
+
+✅ **AI Model**: Trained CNN + Transformer hybrid model
+✅ **Backend API**: Flask REST API with model serving
+✅ **Web Frontend**: Modern, responsive interface
+✅ **Image Upload**: Drag & drop or click to upload
+✅ **Real-time Predictions**: Instant classification results
+✅ **Confidence Scores**: See all predictions percentages
+✅ **Report Download**: Export results as text file
+
+---
+
+## 🎯 Key Features:
+
+- **3-Class Classification**: Benign, Malignant, Normal
+- **High Accuracy**: CNN + Transformer architecture
+- **Easy to Use**: No technical knowledge required
+- **Secure**: No data leaves your computer
+- **Fast**: 2-5 seconds per prediction
+- **Professional UI**: Modern, medical-grade interface
+
+---
+
+## 📚 Documentation:
+
+- **README.md**: Complete documentation
+- **SETUP_GUIDE.md**: Detailed setup instructions
+- **API Endpoints**: See README for REST API docs
+
+---
+
+## ⚠️ Important:
+
+This is an **AI-assisted tool** for medical professionals. 
+Always have results reviewed by qualified radiologists.
+
+---
+
+## 🆘 Issues?
+
+1. Check SETUP_GUIDE.md Troubleshooting section
+2. Verify Python is installed: `python --version`
+3. Verify model file exists: `breast_cancer_model.h5`
+4. Check internet connection (for first-time TensorFlow download)
+
+---
+
+**Ready? Run:** `run.bat` (Windows) or `./run.sh` (Mac/Linux)
+
+Then visit: **http://localhost:5000** 🎉
